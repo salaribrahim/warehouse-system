@@ -14,6 +14,7 @@ add_library(warehouse_core
     src/PickingStrategy.cpp
     src/Product.cpp
     src/ProductFactory.cpp
+    src/StockObserver.cpp
 )
 target_include_directories(warehouse_core PUBLIC include)
 
@@ -42,6 +43,7 @@ add_executable(warehouse_tests
     tests/test_date.cpp
     tests/test_picking_strategy.cpp
     tests/test_inventory.cpp
+    tests/test_stock_observer.cpp
 )
 target_link_libraries(warehouse_tests PRIVATE warehouse_core GTest::gtest_main)
 

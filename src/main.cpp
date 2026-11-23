@@ -4,6 +4,7 @@
 
 #include "Inventory.h"
 #include "ProductFactory.h"
+#include "StockObserver.h"
 
 namespace {
 
@@ -48,6 +49,10 @@ int main() {
     }
     std::cout << "\n";
 
+    // Observer: get a warning whenever a product runs low
+    LowStockAlert lowStockAlert(std::cout);
+    inventory.addObserver(lowStockAlert);
+
     // Two milk deliveries: the older one has a later expiry date
     inventory.receive(2, 30, Date(2026, 11, 10), Date(2026, 11, 30));
     inventory.receive(2, 20, Date(2026, 11, 12));  // expires after 7 days
@@ -59,6 +64,7 @@ int main() {
     ship(inventory, 2, 10);  // default FIFO -> oldest batch
     inventory.setPickingStrategy(std::make_unique<FefoStrategy>());
     ship(inventory, 2, 10);  // FEFO -> batch that expires first
+    ship(inventory, 2, 15);  // milk drops below its minimum of 20 -> alert
 
     std::cout << "\nMilk left:\n";
     printBatches(inventory, 2);

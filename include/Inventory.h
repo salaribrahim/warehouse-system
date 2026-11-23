@@ -7,9 +7,11 @@
 #include "Batch.h"
 #include "PickingStrategy.h"
 #include "Product.h"
+#include "StockObserver.h"
 
 // Keeps all products and their stock batches.
 // Shipping uses a PickingStrategy (FIFO by default) that can be changed at runtime.
+// Observers are told about every stock change (Observer pattern).
 class Inventory {
 public:
     Inventory();
@@ -38,6 +40,12 @@ public:
     void setPickingStrategy(std::unique_ptr<PickingStrategy> strategy);
     const PickingStrategy& pickingStrategy() const { return *strategy_; }
 
+    // ----- Observers -----
+    // The Inventory does not own the observers: they must live longer than it,
+    // or be removed before they are destroyed.
+    void addObserver(StockObserver& observer);
+    void removeObserver(StockObserver& observer);
+
 private:
     struct Entry {
         std::unique_ptr<Product> product;
@@ -46,7 +54,9 @@ private:
 
     Entry& entry(int productId);
     const Entry& entry(int productId) const;
+    void notifyObservers(int productId) const;
 
     std::map<int, Entry> entries_;
     std::unique_ptr<PickingStrategy> strategy_;
+    std::vector<StockObserver*> observers_;
 };
