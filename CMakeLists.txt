@@ -9,6 +9,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # All the real logic lives here, separate from the console menu.
 # Both the program and the tests use this library.
 add_library(warehouse_core
+    src/Date.cpp
+    src/Inventory.cpp
+    src/PickingStrategy.cpp
     src/Product.cpp
     src/ProductFactory.cpp
 )
@@ -36,6 +39,9 @@ enable_testing()
 add_executable(warehouse_tests
     tests/test_sanity.cpp
     tests/test_product_factory.cpp
+    tests/test_date.cpp
+    tests/test_picking_strategy.cpp
+    tests/test_inventory.cpp
 )
 target_link_libraries(warehouse_tests PRIVATE warehouse_core GTest::gtest_main)
 
