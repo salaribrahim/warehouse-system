@@ -56,6 +56,7 @@ Batch Inventory::receive(int productId, int quantity, const Date& receivedOn,
 
     Batch batch{receivedOn, expiry ? expiry : defaultExpiry, quantity};
     item.batches.push_back(batch);
+    notifyObservers(productId);
     return batch;
 }
 
@@ -86,6 +87,7 @@ std::vector<Batch> Inventory::ship(int productId, int quantity) {
             item.batches.erase(item.batches.begin() + static_cast<std::ptrdiff_t>(index));
         }
     }
+    notifyObservers(productId);
     return taken;
 }
 
@@ -108,6 +110,27 @@ void Inventory::setPickingStrategy(std::unique_ptr<PickingStrategy> strategy) {
         throw std::invalid_argument("Picking strategy must not be empty");
     }
     strategy_ = std::move(strategy);
+}
+
+// ----- Observers -----
+
+void Inventory::addObserver(StockObserver& observer) {
+    if (std::find(observers_.begin(), observers_.end(), &observer) == observers_.end()) {
+        observers_.push_back(&observer);
+    }
+}
+
+void Inventory::removeObserver(StockObserver& observer) {
+    observers_.erase(std::remove(observers_.begin(), observers_.end(), &observer),
+                     observers_.end());
+}
+
+void Inventory::notifyObservers(int productId) const {
+    const Entry& item = entry(productId);
+    const int quantity = stockOf(productId);
+    for (StockObserver* observer : observers_) {
+        observer->onStockChanged(*item.product, quantity);
+    }
 }
 
 // ----- Helpers -----
