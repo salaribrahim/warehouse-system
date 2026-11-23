@@ -16,6 +16,10 @@ Product::Product(int id, std::string name, int minStock)
     }
 }
 
+std::optional<Date> Product::defaultExpiry(const Date& /*receivedOn*/) const {
+    return std::nullopt;
+}
+
 // ----- StandardProduct -----
 std::string StandardProduct::type() const { return "Standard"; }
 
@@ -35,6 +39,10 @@ std::string PerishableProduct::type() const { return "Perishable"; }
 
 std::string PerishableProduct::handlingInstructions() const {
     return "Keep cool. Shelf life: " + std::to_string(shelfLifeDays_) + " days.";
+}
+
+std::optional<Date> PerishableProduct::defaultExpiry(const Date& receivedOn) const {
+    return receivedOn.addDays(shelfLifeDays_);
 }
 
 // ----- FragileProduct -----

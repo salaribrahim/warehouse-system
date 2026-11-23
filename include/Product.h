@@ -1,5 +1,8 @@
 #pragma once
+#include <optional>
 #include <string>
+
+#include "Date.h"
 
 // Base class for every product in the warehouse.
 // It is abstract: you cannot create a plain "Product",
@@ -16,6 +19,10 @@ public:
     // Each product type answers these differently (polymorphism)
     virtual std::string type() const = 0;
     virtual std::string handlingInstructions() const = 0;
+
+    // Expiry date of a batch received on the given day.
+    // Most products never expire, so the default is "no date".
+    virtual std::optional<Date> defaultExpiry(const Date& receivedOn) const;
 
 private:
     int id_;
@@ -38,6 +45,7 @@ public:
     int shelfLifeDays() const { return shelfLifeDays_; }
     std::string type() const override;
     std::string handlingInstructions() const override;
+    std::optional<Date> defaultExpiry(const Date& receivedOn) const override;
 
 private:
     int shelfLifeDays_;
