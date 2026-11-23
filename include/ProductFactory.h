@@ -42,3 +42,34 @@ public:
     std::unique_ptr<Product> createProduct(int id, const std::string& name,
                                            int minStock) const override;
 };
+
+class FrozenProductFactory : public ProductFactory {
+public:
+    explicit FrozenProductFactory(int shelfLifeDays, int storageTemperatureCelsius = -18);
+    std::unique_ptr<Product> createProduct(int id, const std::string& name,
+                                           int minStock) const override;
+
+private:
+    int shelfLifeDays_;
+    int storageTemperatureCelsius_;
+};
+
+class HazardousProductFactory : public ProductFactory {
+public:
+    explicit HazardousProductFactory(std::string hazardClass);
+    std::unique_ptr<Product> createProduct(int id, const std::string& name,
+                                           int minStock) const override;
+
+private:
+    std::string hazardClass_;
+};
+
+class BulkyProductFactory : public ProductFactory {
+public:
+    explicit BulkyProductFactory(double weightKg);
+    std::unique_ptr<Product> createProduct(int id, const std::string& name,
+                                           int minStock) const override;
+
+private:
+    double weightKg_;
+};

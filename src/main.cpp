@@ -36,6 +36,17 @@ int main() {
     inventory.addProduct(StandardProductFactory().createProduct(1, "Office chair", 5));
     inventory.addProduct(PerishableProductFactory(7).createProduct(2, "Milk", 20));
     inventory.addProduct(FragileProductFactory().createProduct(3, "Glass cups", 10));
+    inventory.addProduct(FrozenProductFactory(90).createProduct(4, "Frozen peas", 15));
+    inventory.addProduct(HazardousProductFactory("Flammable").createProduct(5, "Paint thinner", 4));
+    inventory.addProduct(BulkyProductFactory(70).createProduct(6, "Washing machine", 2));
+
+    std::cout << "Products:\n";
+    for (const Product* product : inventory.products()) {
+        std::cout << "  #" << product->id() << "  " << product->name() << "  ["
+                  << product->type() << "]\n"
+                  << "      " << product->handlingInstructions() << "\n";
+    }
+    std::cout << "\n";
 
     // Two milk deliveries: the older one has a later expiry date
     inventory.receive(2, 30, Date(2026, 11, 10), Date(2026, 11, 30));

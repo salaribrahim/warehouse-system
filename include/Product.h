@@ -58,3 +58,41 @@ public:
     std::string type() const override;
     std::string handlingInstructions() const override;
 };
+
+// Frozen food: a perishable product that must stay below freezing.
+// It IS a perishable product, so it inherits the expiry behaviour.
+class FrozenProduct : public PerishableProduct {
+public:
+    FrozenProduct(int id, std::string name, int minStock, int shelfLifeDays,
+                  int storageTemperatureCelsius);
+    int storageTemperatureCelsius() const { return storageTemperatureCelsius_; }
+    std::string type() const override;
+    std::string handlingInstructions() const override;
+
+private:
+    int storageTemperatureCelsius_;
+};
+
+// Dangerous goods, e.g. paint thinner ("Flammable") or batteries
+class HazardousProduct : public Product {
+public:
+    HazardousProduct(int id, std::string name, int minStock, std::string hazardClass);
+    const std::string& hazardClass() const { return hazardClass_; }
+    std::string type() const override;
+    std::string handlingInstructions() const override;
+
+private:
+    std::string hazardClass_;
+};
+
+// Large or heavy items, e.g. a washing machine
+class BulkyProduct : public Product {
+public:
+    BulkyProduct(int id, std::string name, int minStock, double weightKg);
+    double weightKg() const { return weightKg_; }
+    std::string type() const override;
+    std::string handlingInstructions() const override;
+
+private:
+    double weightKg_;
+};

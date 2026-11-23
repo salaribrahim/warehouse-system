@@ -1,5 +1,6 @@
 #include "Product.h"
 
+#include <sstream>
 #include <stdexcept>
 #include <utility>
 
@@ -50,4 +51,51 @@ std::string FragileProduct::type() const { return "Fragile"; }
 
 std::string FragileProduct::handlingInstructions() const {
     return "Handle with care. Do not stack heavy items on top.";
+}
+
+// ----- FrozenProduct -----
+FrozenProduct::FrozenProduct(int id, std::string name, int minStock, int shelfLifeDays,
+                             int storageTemperatureCelsius)
+    : PerishableProduct(id, std::move(name), minStock, shelfLifeDays),
+      storageTemperatureCelsius_(storageTemperatureCelsius) {
+    if (storageTemperatureCelsius_ >= 0) {
+        throw std::invalid_argument("Frozen storage temperature must be below 0 C");
+    }
+}
+
+std::string FrozenProduct::type() const { return "Frozen"; }
+
+std::string FrozenProduct::handlingInstructions() const {
+    return "Keep frozen at " + std::to_string(storageTemperatureCelsius_) +
+           " C. Shelf life: " + std::to_string(shelfLifeDays()) + " days.";
+}
+
+// ----- HazardousProduct -----
+HazardousProduct::HazardousProduct(int id, std::string name, int minStock, std::string hazardClass)
+    : Product(id, std::move(name), minStock), hazardClass_(std::move(hazardClass)) {
+    if (hazardClass_.empty()) {
+        throw std::invalid_argument("Hazard class must not be empty");
+    }
+}
+
+std::string HazardousProduct::type() const { return "Hazardous"; }
+
+std::string HazardousProduct::handlingInstructions() const {
+    return "DANGER (" + hazardClass_ + "): store in the safety area, wear protective gear.";
+}
+
+// ----- BulkyProduct -----
+BulkyProduct::BulkyProduct(int id, std::string name, int minStock, double weightKg)
+    : Product(id, std::move(name), minStock), weightKg_(weightKg) {
+    if (weightKg_ <= 0) {
+        throw std::invalid_argument("Weight must be positive");
+    }
+}
+
+std::string BulkyProduct::type() const { return "Bulky"; }
+
+std::string BulkyProduct::handlingInstructions() const {
+    std::ostringstream text;
+    text << "Heavy item (" << weightKg_ << " kg): use a forklift, store on the floor level.";
+    return text.str();
 }
