@@ -16,12 +16,20 @@ add_library(warehouse_core
     src/Product.cpp
     src/ProductFactory.cpp
     src/StockObserver.cpp
+    src/WarehouseService.cpp
 )
 target_include_directories(warehouse_core PUBLIC include)
 
+# ---------- Console user interface (library) ----------
+# The text menu. It only talks to the WarehouseService facade.
+add_library(warehouse_ui
+    src/ConsoleMenu.cpp
+)
+target_link_libraries(warehouse_ui PUBLIC warehouse_core)
+
 # ---------- The program ----------
 add_executable(warehouse_app src/main.cpp)
-target_link_libraries(warehouse_app PRIVATE warehouse_core)
+target_link_libraries(warehouse_app PRIVATE warehouse_ui)
 
 # ---------- Unit tests (GoogleTest) ----------
 # CMake downloads GoogleTest automatically the first time you build
@@ -46,8 +54,10 @@ add_executable(warehouse_tests
     tests/test_inventory.cpp
     tests/test_stock_observer.cpp
     tests/test_command.cpp
+    tests/test_warehouse_service.cpp
+    tests/test_console_menu.cpp
 )
-target_link_libraries(warehouse_tests PRIVATE warehouse_core GTest::gtest_main)
+target_link_libraries(warehouse_tests PRIVATE warehouse_ui GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(warehouse_tests)
