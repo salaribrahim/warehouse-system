@@ -1,6 +1,7 @@
 #include "Inventory.h"
 
 #include <algorithm>
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -89,6 +90,37 @@ std::vector<Batch> Inventory::ship(int productId, int quantity) {
     }
     notifyObservers(productId);
     return taken;
+}
+
+void Inventory::removeBatch(int productId, const Batch& batch) {
+    Entry& item = entry(productId);
+    // Search from the end: the batch we want is normally the newest one
+    for (auto it = item.batches.rbegin(); it != item.batches.rend(); ++it) {
+        if (it->received == batch.received && it->expiry == batch.expiry &&
+            it->quantity == batch.quantity) {
+            item.batches.erase(std::next(it).base());
+            notifyObservers(productId);
+            return;
+        }
+    }
+    throw std::logic_error("Batch not found, it may already have been shipped");
+}
+
+void Inventory::restoreBatches(int productId, const std::vector<Batch>& parts) {
+    Entry& item = entry(productId);
+    for (const Batch& part : parts) {
+        // Put the quantity back into the same batch if it still exists,
+        // otherwise bring the whole batch back
+        auto same = std::find_if(item.batches.begin(), item.batches.end(), [&](const Batch& b) {
+            return b.received == part.received && b.expiry == part.expiry;
+        });
+        if (same != item.batches.end()) {
+            same->quantity += part.quantity;
+        } else {
+            item.batches.push_back(part);
+        }
+    }
+    notifyObservers(productId);
 }
 
 int Inventory::stockOf(int productId) const {

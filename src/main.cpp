@@ -2,6 +2,7 @@
 #include <memory>
 #include <vector>
 
+#include "Command.h"
 #include "Inventory.h"
 #include "ProductFactory.h"
 #include "StockObserver.h"
@@ -18,10 +19,13 @@ void printBatches(const Inventory& inventory, int productId) {
     }
 }
 
-void ship(Inventory& inventory, int productId, int quantity) {
+void ship(Inventory& inventory, CommandHistory& history, int productId, int quantity) {
     std::cout << "\nShipping " << quantity << " x " << inventory.product(productId).name()
               << " using " << inventory.pickingStrategy().name() << ":\n";
-    for (const Batch& part : inventory.ship(productId, quantity)) {
+    auto command = std::make_unique<ShipCommand>(inventory, productId, quantity);
+    ShipCommand& shipment = *command;
+    history.run(std::move(command));  // Command: executed and remembered for undo
+    for (const Batch& part : shipment.taken()) {
         std::cout << "    took " << part.quantity << " from batch received "
                   << part.received.toString() << "\n";
     }
@@ -54,19 +58,26 @@ int main() {
     inventory.addObserver(lowStockAlert);
 
     // Two milk deliveries: the older one has a later expiry date
-    inventory.receive(2, 30, Date(2026, 11, 10), Date(2026, 11, 30));
-    inventory.receive(2, 20, Date(2026, 11, 12));  // expires after 7 days
+    CommandHistory history;
+    history.run(std::make_unique<ReceiveCommand>(inventory, 2, 30, Date(2026, 11, 10),
+                                                 Date(2026, 11, 30)));
+    history.run(std::make_unique<ReceiveCommand>(inventory, 2, 20, Date(2026, 11, 12)));
 
     std::cout << "Milk in stock:\n";
     printBatches(inventory, 2);
 
     // Strategy: same shipping code, different rule
-    ship(inventory, 2, 10);  // default FIFO -> oldest batch
+    ship(inventory, history, 2, 10);  // default FIFO -> oldest batch
     inventory.setPickingStrategy(std::make_unique<FefoStrategy>());
-    ship(inventory, 2, 10);  // FEFO -> batch that expires first
-    ship(inventory, 2, 15);  // milk drops below its minimum of 20 -> alert
+    ship(inventory, history, 2, 10);  // FEFO -> batch that expires first
+    ship(inventory, history, 2, 15);  // milk drops below its minimum of 20 -> alert
 
     std::cout << "\nMilk left:\n";
+    printBatches(inventory, 2);
+
+    // Command: undo the last shipment
+    std::cout << "\nUndo: " << history.undo() << "\n";
+    std::cout << "Milk after undo:\n";
     printBatches(inventory, 2);
     return 0;
 }
