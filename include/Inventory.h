@@ -33,6 +33,12 @@ public:
     // Throws std::runtime_error (and changes nothing) if there is not enough stock.
     std::vector<Batch> ship(int productId, int quantity);
 
+    // Reverse operations, used by the Command pattern for undo:
+    // removeBatch takes away one exact batch that was received earlier,
+    // restoreBatches puts shipped quantities back into their batches.
+    void removeBatch(int productId, const Batch& batch);
+    void restoreBatches(int productId, const std::vector<Batch>& parts);
+
     int stockOf(int productId) const;
     const std::vector<Batch>& batchesOf(int productId) const;
 
