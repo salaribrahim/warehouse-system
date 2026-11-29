@@ -1,3 +1,7 @@
+/**
+ * @file Command.h
+ * @brief Command pattern: warehouse actions as objects that can be undone.
+ */
 #pragma once
 #include <memory>
 #include <optional>
@@ -8,24 +12,29 @@
 #include "Date.h"
 #include "Inventory.h"
 
-// ============================================================
-//  COMMAND pattern (GoF, behavioral)
-//
-//  Each warehouse action (receive, ship) is turned into an object
-//  that knows how to do itself (execute) and how to reverse itself
-//  (undo). A CommandHistory remembers the executed commands, so the
-//  last action can always be undone.
-// ============================================================
+/**
+ * @brief The interface of the **Command** pattern (GoF, behavioral).
+ *
+ * Each warehouse action (receive, ship) is an object that knows how to do
+ * itself and how to reverse itself. CommandHistory stores executed commands,
+ * so the last action can always be undone.
+ */
 class Command {
 public:
     virtual ~Command() = default;
 
+    /// @brief Performs the action.
     virtual void execute() = 0;
+    /**
+     * @brief Reverses the action.
+     * @throws std::logic_error if the command was never executed
+     */
     virtual void undo() = 0;
-    virtual std::string description() const = 0;  // e.g. "Receive 30 x Milk"
+    /// @brief Short description, e.g. "Receive 30 x Milk".
+    virtual std::string description() const = 0;
 };
 
-// Receives a new batch of a product
+/// @brief Receives a new batch of a product. Undo removes exactly that batch.
 class ReceiveCommand : public Command {
 public:
     ReceiveCommand(Inventory& inventory, int productId, int quantity, const Date& receivedOn,
@@ -44,7 +53,7 @@ private:
     std::optional<Batch> addedBatch_;  // remembered so undo can remove exactly this batch
 };
 
-// Ships a quantity of a product using the inventory's picking strategy
+/// @brief Ships a quantity of a product. Undo puts the same batches back.
 class ShipCommand : public Command {
 public:
     ShipCommand(Inventory& inventory, int productId, int quantity);
@@ -53,7 +62,7 @@ public:
     void undo() override;
     std::string description() const override;
 
-    // What was taken from each batch (empty before execute)
+    /// @brief What was taken from each batch (empty before execute()).
     const std::vector<Batch>& taken() const { return taken_; }
 
 private:
@@ -63,17 +72,23 @@ private:
     std::vector<Batch> taken_;  // remembered so undo can put the same batches back
 };
 
-// Runs commands and keeps them, newest last, so they can be undone in reverse order
+/// @brief Runs commands and keeps them, newest last, so they can be undone in reverse order.
 class CommandHistory {
 public:
-    // Executes the command. Only successful commands are stored.
+    /**
+     * @brief Executes the command and stores it if it succeeded.
+     * @throws whatever the command throws; a failed command is not stored
+     */
     void run(std::unique_ptr<Command> command);
 
-    bool canUndo() const { return !done_.empty(); }
-    std::size_t size() const { return done_.size(); }
+    bool canUndo() const { return !done_.empty(); }       ///< True if there is something to undo
+    std::size_t size() const { return done_.size(); }     ///< Number of stored commands
 
-    // Undoes the most recent command and returns its description.
-    // Throws std::logic_error if there is nothing to undo.
+    /**
+     * @brief Undoes the most recent command.
+     * @return Its description, e.g. "Ship 5 x Milk"
+     * @throws std::logic_error if there is nothing to undo
+     */
     std::string undo();
 
 private:

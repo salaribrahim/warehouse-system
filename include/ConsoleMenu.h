@@ -1,3 +1,7 @@
+/**
+ * @file ConsoleMenu.h
+ * @brief The text menu the user sees.
+ */
 #pragma once
 #include <iosfwd>
 #include <optional>
@@ -6,18 +10,26 @@
 #include "Date.h"
 #include "WarehouseService.h"
 
-// The text menu the user sees. It only reads input, calls the
-// WarehouseService facade and prints the results. It contains no
-// warehouse logic itself.
-//
-// Input and output streams are passed in, so the menu can be tested
-// with prepared text instead of a real keyboard.
+/**
+ * @brief The text menu the user sees.
+ *
+ * It only reads input, calls the WarehouseService facade and prints the
+ * results; it contains no warehouse logic itself. Input and output streams
+ * are passed in, so the menu can be unit-tested with prepared text instead
+ * of a real keyboard.
+ */
 class ConsoleMenu {
 public:
+    /**
+     * @param service  The facade to the warehouse
+     * @param input    Where the user's answers are read from, e.g. std::cin
+     * @param output   Where the menu is printed, e.g. std::cout
+     * @param today    The date used as "today" (default: the computer's date)
+     */
     ConsoleMenu(WarehouseService& service, std::istream& input, std::ostream& output,
                 Date today = Date::today());
 
-    // Shows the menu until the user chooses 0 or the input ends
+    /// @brief Shows the menu until the user chooses 0 or the input ends.
     void run();
 
 private:

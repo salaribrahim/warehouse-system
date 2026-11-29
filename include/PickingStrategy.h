@@ -1,3 +1,7 @@
+/**
+ * @file PickingStrategy.h
+ * @brief Strategy pattern: the rules for choosing which batch to ship first.
+ */
 #pragma once
 #include <cstddef>
 #include <string>
@@ -5,42 +9,49 @@
 
 #include "Batch.h"
 
-// ============================================================
-//  STRATEGY pattern (GoF, behavioral)
-//
-//  When we ship a product that has several batches in stock,
-//  which batch do we take from first? There are different rules.
-//  Each rule is its own class with the same interface, so the
-//  Inventory can switch rules at runtime without changing its code.
-// ============================================================
+/**
+ * @brief The interface of the **Strategy** pattern (GoF, behavioral).
+ *
+ * When a product has several batches in stock, which one is shipped first?
+ * Each rule is its own class with this interface, so the Inventory can
+ * switch rules at runtime without changing its own code
+ * ("encapsulate what varies").
+ */
 class PickingStrategy {
 public:
     virtual ~PickingStrategy() = default;
 
+    /// @brief Human-readable name of the rule, e.g. "FIFO (oldest first)".
     virtual std::string name() const = 0;
 
-    // Returns the index of the batch to take items from next.
-    // Precondition: batches is not empty.
+    /**
+     * @brief Chooses the batch to take items from next.
+     * @param batches The batches in stock; must not be empty
+     * @return The index of the chosen batch in @p batches
+     */
     virtual std::size_t selectBatch(const std::vector<Batch>& batches) const = 0;
 };
 
-// FIFO: First In, First Out. The oldest delivery leaves first.
+/// @brief FIFO, First In First Out: the oldest delivery leaves first.
 class FifoStrategy : public PickingStrategy {
 public:
     std::string name() const override;
     std::size_t selectBatch(const std::vector<Batch>& batches) const override;
 };
 
-// LIFO: Last In, First Out. The newest delivery leaves first
-// (e.g. heavy goods stacked on top of each other).
+/// @brief LIFO, Last In First Out: the newest delivery leaves first.
 class LifoStrategy : public PickingStrategy {
 public:
     std::string name() const override;
     std::size_t selectBatch(const std::vector<Batch>& batches) const override;
 };
 
-// FEFO: First Expired, First Out. The batch that expires soonest leaves
-// first, so less food goes to waste. Batches without an expiry date go last.
+/**
+ * @brief FEFO, First Expired First Out: the batch that expires soonest leaves first.
+ *
+ * Batches without an expiry date go last. If two batches expire on the same
+ * day, the older one goes first.
+ */
 class FefoStrategy : public PickingStrategy {
 public:
     std::string name() const override;
