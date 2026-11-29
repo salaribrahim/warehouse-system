@@ -1,0 +1,49 @@
+# Doxygen settings for the Warehouse System project.
+#
+# Build the documentation from the project folder with:
+#     doxygen Doxyfile
+# or through CMake:
+#     cmake --build <build folder> --target docs
+#
+# The HTML pages are written to docs/html (open docs/html/index.html).
+# Only the settings that differ from Doxygen's defaults are listed here.
+
+#---------------------------------------------------------------------------
+# Project
+#---------------------------------------------------------------------------
+PROJECT_NAME           = "Warehouse System"
+PROJECT_BRIEF          = "C++ design patterns: Factory Method, Strategy, Observer, Command, Facade"
+OUTPUT_DIRECTORY       = docs
+
+#---------------------------------------------------------------------------
+# Input: the README is the start page, then the headers and sources
+#---------------------------------------------------------------------------
+INPUT                  = README.md include src
+FILE_PATTERNS          = *.h *.cpp *.md
+RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = README.md
+
+#---------------------------------------------------------------------------
+# What to document
+#---------------------------------------------------------------------------
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+WARN_IF_UNDOCUMENTED   = NO
+
+#---------------------------------------------------------------------------
+# Output: HTML only
+#---------------------------------------------------------------------------
+GENERATE_HTML          = YES
+GENERATE_TREEVIEW      = YES
+GENERATE_LATEX         = NO
+
+#---------------------------------------------------------------------------
+# Diagrams
+# Doxygen draws simple inheritance diagrams by itself. If Graphviz is
+# installed, set HAVE_DOT = YES for nicer UML-style class diagrams.
+#---------------------------------------------------------------------------
+CLASS_GRAPH            = YES
+HAVE_DOT               = NO
+UML_LOOK               = YES
+COLLABORATION_GRAPH    = YES

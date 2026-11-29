@@ -63,32 +63,19 @@ include(GoogleTest)
 gtest_discover_tests(warehouse_tests)
 
 # ---------- Documentation (Doxygen) ----------
-# Builds an HTML website from the documentation comments in the code:
+# The Doxygen settings are in the Doxyfile in the project folder.
+# Build the documentation with:
 #   cmake --build <build folder> --target docs
-# The target only exists when Doxygen is installed; the normal build
-# works without it.
-find_package(Doxygen OPTIONAL_COMPONENTS dot)
+# (or run "doxygen Doxyfile" in the project folder). The HTML pages are
+# written to docs/html. The target only exists when Doxygen is installed;
+# the normal build works without it.
+find_package(Doxygen)
 if(DOXYGEN_FOUND)
-    set(DOXYGEN_PROJECT_NAME "Warehouse System")
-    set(DOXYGEN_PROJECT_BRIEF
-        "C++ design patterns: Factory Method, Strategy, Observer, Command, Facade")
-    set(DOXYGEN_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/docs)
-    set(DOXYGEN_USE_MDFILE_AS_MAINPAGE ${CMAKE_CURRENT_SOURCE_DIR}/README.md)
-    set(DOXYGEN_EXTRACT_ALL YES)
-    set(DOXYGEN_GENERATE_TREEVIEW YES)
-    set(DOXYGEN_WARN_IF_UNDOCUMENTED NO)
-    if(TARGET Doxygen::dot)
-        # Graphviz is installed: draw class diagrams
-        set(DOXYGEN_HAVE_DOT YES)
-        set(DOXYGEN_CLASS_GRAPH YES)
-        set(DOXYGEN_COLLABORATION_GRAPH YES)
-        set(DOXYGEN_UML_LOOK YES)
-    endif()
-    doxygen_add_docs(docs
-        ${CMAKE_CURRENT_SOURCE_DIR}/README.md
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/src
-        COMMENT "Generating documentation with Doxygen")
+    add_custom_target(docs
+        COMMAND Doxygen::doxygen ${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Generating documentation with Doxygen"
+        VERBATIM)
 else()
     message(STATUS "Doxygen not found: the 'docs' target is not available")
 endif()
