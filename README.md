@@ -107,15 +107,20 @@ Every push is built and tested on a clean Windows machine by **GitHub Actions**
 
 ## Documentation
 
-The header files contain Doxygen comments. With Doxygen (and optionally Graphviz for
-class diagrams) installed:
+The header files contain Doxygen comments, and the Doxygen settings are in the
+`Doxyfile`. With Doxygen installed, run this in the project folder:
+
+```
+doxygen Doxyfile
+```
+
+or build the `docs` target through CMake:
 
 ```
 cmake --build build --target docs
 ```
 
-The HTML pages, including class diagrams when Graphviz is installed, are written to
-`build/docs/html`. Open `index.html` in a browser.
+The HTML pages are written to `docs/html`. Open `docs/html/index.html` in a browser.
 
 ## Version control
 
